@@ -1,6 +1,6 @@
-
 using Microsoft.AspNetCore.Mvc;
 using MinTodo.Api.Models;
+using MinTodo.Api.Services;
 
 namespace MinTodo.Api.Controllers
 {
@@ -8,63 +8,77 @@ namespace MinTodo.Api.Controllers
     [Route("api/[controller]")]
     public class TodoController : ControllerBase
     {
-        // Legger til midlertidig database 
-        private static readonly List<TodoItem> _todos = new List<TodoItem>();
-        private static int _nextId = 1;
+        private readonly ITodoService _todoService;
 
-        [HttpGet]
-        public ActionResult<IEnumerable<TodoItem>> GetAll()
+        public TodoController(ITodoService todoService)
         {
-            return Ok(_todos);
+            _todoService = todoService;
         }
 
-        [HttpGet("{id}")]
-        public ActionResult<TodoItem> GetById(int id)
+        [HttpGet]
+        /// <summary>
+        /// Hent alle gjøremål. Async-metode som kaller tjenestens async-API.
+        /// Asynkrone controller-actioner lar ASP.NET frigjøre tråder mens DB-IO foregår.
+        /// </summary>
+        public async Task<ActionResult<IEnumerable<TodoItem>>> GetAll()
         {
-            var todo = _todos.FirstOrDefault(t => t.Id == id);
+            var items = await _todoService.GetAllAsync();
+            return Ok(items);
+        }
+            
+
+        [HttpGet("{id:int}")]
+        /// <summary>
+        /// Hent ett gjøremål etter ID. Returnerer 404 hvis ikke funnet.
+        /// </summary>
+        public async Task<ActionResult<TodoItem>> GetById(int id)
+        {
+            var todo = await _todoService.GetByIdAsync(id);
             if (todo == null)
-            {
                 return NotFound();
-            }
+
             return Ok(todo);
         }
 
         [HttpPost]
-        public ActionResult<TodoItem> Create(TodoItem input) // Dette er det som gjør at brukeren kan skrive inn gjøremål
+        /// <summary>
+        /// Opprett et nytt gjøremål.
+        /// </summary>
+        public async Task<ActionResult<TodoItem>> Create([FromBody] TodoItem input)
         {
-            var todo = new TodoItem
-            {
-                Id = _nextId++,
-                Title = input.Title,
-                IsCompleted = false
-            };
+            if (input == null || string.IsNullOrWhiteSpace(input.Title))
+                return BadRequest("Tittel er påkrevd.");
 
-            _todos.Add(todo);
+            var todo = await _todoService.CreateAsync(input.Title);
             return CreatedAtAction(nameof(GetById), new { id = todo.Id }, todo);
         }
 
-
         [HttpPut("{id:int}")]
-        public ActionResult<TodoItem> update(int id, TodoItem input)
+        /// <summary>
+        /// Oppdater et eksisterende gjøremål.
+        /// </summary>
+        public async Task<ActionResult<TodoItem>> Update(int id, [FromBody] TodoItem input)
         {
-            var todo = _todos.FirstOrDefault(t => t.Id == id);
-            if (todo == null)
-                return NotFound();
-            
-            todo.Title = input.Title;
-            todo.IsCompleted = input.IsCompleted;
+            if (input == null || string.IsNullOrWhiteSpace(input.Title))
+                return BadRequest("Tittel er påkrevd.");
 
-            return Ok(todo);
+            var updated = await _todoService.UpdateAsync(id, input.Title, input.IsCompleted);
+            if (updated == null)
+                return NotFound();
+
+            return Ok(updated);
         }
 
         [HttpDelete("{id:int}")]
-        public ActionResult Delete(int id)
+        /// <summary>
+        /// Slett et gjøremål.
+        /// </summary>
+        public async Task<ActionResult> Delete(int id)
         {
-            var todo = _todos.FirstOrDefault(t => t.Id == id);
-            if (todo == null)
+            var ok = await _todoService.DeleteAsync(id);
+            if (!ok)
                 return NotFound();
-            
-            _todos.Remove(todo);
+
             return NoContent();
         }
     }

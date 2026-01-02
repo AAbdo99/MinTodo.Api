@@ -22,48 +22,40 @@ namespace MinTodo.Api.Services
         /// <summary>
         /// Hent alle TodoItems fra databasen asynkront.
         /// </summary>
-        public async Task<IEnumerable<TodoItem>> GetAllAsync()
+        public async Task<IEnumerable<TodoItem>> GetAllForUserAsync(int userId)
         {
             // ToListAsync henter resultatsettet uten å blokkere tråden.
-            return await _db.TodoItems.ToListAsync();
+            return await _db.TodoItems
+                .Where(t => t.UserId == userId) // Filtrer på bruker-ID
+                .ToListAsync();
         }
+    
 
         /// <summary>
         /// Finn et TodoItem etter primærnøkkel asynkront.
         /// </summary>
-        public async Task<TodoItem?> GetByIdAsync(int id)
+        public async Task<TodoItem?> GetByIdForUserAsync(int id, int userId)
         {
             // FindAsync bruker primærnøkkeloptimalisert spørring.
-            return await _db.TodoItems.FindAsync(id);
+            return await _db.TodoItems
+                .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
         }
 
         /// <summary>
         /// Opprett og persist et nytt TodoItem asynkront.
         /// </summary>
-        public async Task<TodoItem> CreateAsync(string title)
+        public async Task<TodoItem> CreateAsync(string title, int userId)
         {
-            var user = await _db.Users.FirstOrDefaultAsync(); // Hent en bruker for å tilordne todoitem til den.
-
+            // Valider at bruker finnes
+            var user = await _db.Users.FindAsync(userId);
             if (user == null)
             {
-                user = new User
-                {
-                    Username = "auto-user",
-                    PasswordHash = "hashed-password", // I en ekte app må du hashe passordet skikkelig.
-                    Name = "Autogenerert bruker",
-                    Age = 0,
-                    PhoneNumber = "00000000",
-                    Email = "auto@example.com",
-                    Role = "User"
-                };
-
-                _db.Users.Add(user);
-                await _db.SaveChangesAsync(); // Lagre den nye brukeren til databasen.
+                throw new KeyNotFoundException($"User with id {userId} not found.");
             }
 
-            var todo = new TodoItem 
-            { 
-                Title = title, 
+            var todo = new TodoItem
+            {
+                Title = title,
                 IsCompleted = false,
                 UserId = user.Id}; //kobler todoitem til bruker.
 
@@ -76,23 +68,32 @@ namespace MinTodo.Api.Services
         /// <summary>
         /// Oppdater et eksisterende TodoItem asynkront.
         /// </summary>
-        public async Task<TodoItem?> UpdateAsync(int id, string title, bool isCompleted)
+        public async Task<TodoItem?> UpdateAsync(int id, string title, bool isCompleted, int userId)
         {
-            var todo = await _db.TodoItems.FindAsync(id);
-            if (todo == null) return null;
-            todo.Title = title;
-            todo.IsCompleted = isCompleted;
-            await _db.SaveChangesAsync();
-            return todo;
+            var todo = await _db.TodoItems
+                .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
+            
+        if (todo == null) 
+            return null;
+        
+        todo.Title = title;
+        todo.IsCompleted = isCompleted;
+        await _db.SaveChangesAsync();
+        
+        return todo;
         }
 
         /// <summary>
         /// Slett et TodoItem asynkront.
         /// </summary>
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, int userId)
         {
-            var todo = await _db.TodoItems.FindAsync(id);
-            if (todo == null) return false;
+            var todo = await _db.TodoItems
+                .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
+
+            if (todo == null) 
+                return false;
+
             _db.TodoItems.Remove(todo);
             await _db.SaveChangesAsync();
             return true;

@@ -5,9 +5,3 @@ obj/
 *.vs/
 *.vscode/
 .env
-
-# Local SQLite DB files (development only) - do not commit
-todo.db
-todo.db-wal
-todo.db-shm
-*.db

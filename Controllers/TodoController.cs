@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using MinTodo.Api.Models;
 using MinTodo.Api.Services;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace MinTodo.Api.Controllers
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class TodoController : ControllerBase
+    [ApiController] // Controller for håndtering av gjøremål (TodoItems)
+    [Route("api/[controller]")] // Ruter til /api/todo
+    [Authorize] // Krever at brukeren er autentisert for å få tilgang til disse endepunktene
+    public class TodoController : ControllerBase // Arver fra ControllerBase for API-funksjonalitet
     {
         private readonly ITodoService _todoService;
 
@@ -15,14 +18,19 @@ namespace MinTodo.Api.Controllers
             _todoService = todoService;
         }
 
+        // Henter UserId fra en JWT-tokenens claims
+        private int GetUserId() //Metoden returnerer brukerens ID som er lagret i JWT-tokenen.
+        {
+            return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        }
+
         [HttpGet]
-        /// <summary>
-        /// Hent alle gjøremål. Async-metode som kaller tjenestens async-API.
-        /// Asynkrone controller-actioner lar ASP.NET frigjøre tråder mens DB-IO foregår.
-        /// </summary>
+        //Hent alle gjøremål. Async-metode som kaller tjenestens async-API.
+        //Asynkrone controller-actioner lar ASP.NET frigjøre tråder mens DB-IO foregår.
         public async Task<ActionResult<IEnumerable<TodoItem>>> GetAll()
         {
-            var items = await _todoService.GetAllAsync();
+            int userId = GetUserId(); // Hent brukerens ID fra tokenen
+            var items = await _todoService.GetAllForUserAsync(userId);
             return Ok(items);
         }
             
@@ -33,9 +41,11 @@ namespace MinTodo.Api.Controllers
         /// </summary>
         public async Task<ActionResult<TodoItem>> GetById(int id)
         {
-            var todo = await _todoService.GetByIdAsync(id);
+            int userId = GetUserId(); // Hent brukerens ID fra tokenen
+            var todo = await _todoService.GetByIdForUserAsync(id, userId);
+
             if (todo == null)
-                return NotFound();
+                return NotFound(); // Returner 404 Not Found hvis gjøremålet ikke finnes
 
             return Ok(todo);
         }
@@ -49,7 +59,9 @@ namespace MinTodo.Api.Controllers
             if (input == null || string.IsNullOrWhiteSpace(input.Title))
                 return BadRequest("Tittel er påkrevd.");
 
-            var todo = await _todoService.CreateAsync(input.Title);
+            int UserId = GetUserId(); // Hent brukerens ID fra tokenen
+            var todo = await _todoService.CreateAsync(input.Title, UserId);
+
             return CreatedAtAction(nameof(GetById), new { id = todo.Id }, todo);
         }
 
@@ -62,7 +74,10 @@ namespace MinTodo.Api.Controllers
             if (input == null || string.IsNullOrWhiteSpace(input.Title))
                 return BadRequest("Tittel er påkrevd.");
 
-            var updated = await _todoService.UpdateAsync(id, input.Title, input.IsCompleted);
+            int UserId = GetUserId(); // Hent brukerens ID fra tokenen
+
+            var updated = await _todoService.UpdateAsync(id, input.Title, input.IsCompleted, UserId);
+            
             if (updated == null)
                 return NotFound();
 
@@ -75,8 +90,11 @@ namespace MinTodo.Api.Controllers
         /// </summary>
         public async Task<ActionResult> Delete(int id)
         {
-            var ok = await _todoService.DeleteAsync(id);
-            if (!ok)
+            int userId = GetUserId(); // Hent brukerens ID fra tokenen
+
+            bool removed = await _todoService.DeleteAsync(id, userId);
+
+            if (!removed)
                 return NotFound();
 
             return NoContent();

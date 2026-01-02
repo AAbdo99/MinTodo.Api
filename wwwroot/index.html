@@ -1,42 +1,133 @@
 <!DOCTYPE html>
 <html lang="nb">
-    <head>
-        <meta charset="utf-8" />
-        <title>MinTodo</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="stylesheet" href="styles.css" />
-    </head>
-    <body>
-        <main class="app">
-            <h1>MinTodo</h1>
+  <head>
+    <meta charset="utf-8" />
+    <title>Min-Todo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-            <section class="todo-form">
-            <h2>Nytt gjøremål</h2>
-            <form id="todo-form">
-                <input
-                    id="todo-title"
-                    type="text"
-                    placeholder="Skriv inn et nytt gjøremål"
-                    autocomplete="off"
-                    required
-                />
-                <button type="submit">Legg til</button>
-            </form>
+    <!-- Premium font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <!-- =======================
+           FORSIDE (ikke innlogget)
+           ======================= -->
+      <section id="landing-view">
+        <header class="app-header">
+          <h1>MinTodo</h1>
+          <p class="app-subtitle">
+            En enkel og profesjonell måte å holde oversikt over gjøremålene dine.
+            Registrer deg eller logg inn for å komme i gang.
+          </p>
+        </header>
+
+        <!-- Auth-panel: Logg inn / Registrer -->
+        <section class="auth-panel">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-mode="login">Logg inn</button>
+            <button type="button" class="auth-tab" data-mode="register">Registrer</button>
+          </div>
+
+          <form id="auth-form">
+            <div class="form-row">
+              <label for="auth-username">Brukernavn</label>
+              <input id="auth-username" name="username" type="text" required />
+            </div>
+
+            <div class="form-row">
+              <label for="auth-password">Passord</label>
+              <input id="auth-password" name="password" type="password" required />
+            </div>
+
+            <!-- Ekstra felter for registrering – vises bare i register-modus -->
+            <div class="auth-register-extra">
+              <div class="form-row">
+                <label for="auth-name">Navn</label>
+                <input id="auth-name" name="name" type="text" />
+              </div>
+
+              <div class="form-row">
+                <label for="auth-email">E-post</label>
+                <input id="auth-email" name="email" type="email" />
+              </div>
+
+              <div class="form-row">
+                <label for="auth-age">Alder</label>
+                <input id="auth-age" name="age" type="number" min="0" />
+              </div>
+            </div>
+
+            <div class="auth-actions">
+              <button type="submit" id="auth-submit-btn">Logg inn</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <!-- =======================
+           INNLOGGET TODO-VIEW
+           ======================= -->
+      <section id="todo-view" class="hidden">
+        <header class="app-header-top">
+          <div>
+            <h1>MinTodo</h1>
+            <p class="app-subtitle">
+              Dine egentlig gjøremål.
+            </p>
+          </div>
+          <div class="auth-status">
+            <span id="auth-user-label" class="auth-user-label"></span>
+            <button id="logout-btn" class="secondary-btn" type="button">
+              Logg ut
+            </button>
+          </div>
+        </header>
+
+        <!-- Todo-form -->
+        <section class="todo-form">
+          <h2>Nytt gjøremål</h2>
+          <form id="todo-form">
+            <input
+              id="todo-title"
+              type="text"
+              placeholder="Skriv inn et nytt gjøremål"
+              autocomplete="off"
+              required
+            />
+            <button type="submit">Legg til gjøremål</button>
+          </form>
         </section>
 
+        <!-- Todo-liste -->
         <section class="todo-list">
-            <h2>Mine gjøremål</h2>
-        <!--teller og filtrerer gjøremål-->
-            <div class="todo-header">
-                <span id="todo-count">Ingen registrert gjøremål enda</span>"
+          <h2>Mine gjøremål</h2>
+
+          <div class="todo-header">
+            <span id="todo-count">Det er ingen registrert gjøremål enda</span>
 
             <div class="todo-filters">
-                <button class ="filter-btn active" data-filter=""
-            </div>   
-            <ul id="todo-list"></ul>
+              <button class="filter-btn active" data-filter="all">Alle</button>
+              <button class="filter-btn" data-filter="active">Aktive</button>
+              <button class="filter-btn" data-filter="completed">Fullførte</button>
+            </div>
+          </div>
+
+          <ul id="todo-list"></ul>
         </section>
+      </section>
     </main>
 
-    <script src="todo.js"></script>
-    </body>
+    <!-- Toast-meldinger -->
+    <div id="toast-container"></div>
+
+    <script src="js/todo.js"></script>
+  </body>
 </html>

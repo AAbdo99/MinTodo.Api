@@ -13,26 +13,26 @@ namespace MinTodo.Api.Services
         /// <summary>
         /// Hent alle gjøremål asynkront.
         /// </summary>
-        Task<IEnumerable<TodoItem>> GetAllAsync();
+        Task<IEnumerable<TodoItem>> GetAllForUserAsync(int userId);
 
         /// <summary>
         /// Hent ett gjøremål etter ID asynkront.
         /// </summary>
-        Task<TodoItem?> GetByIdAsync(int id);
+        Task<TodoItem?> GetByIdForUserAsync(int id, int userId);
 
         /// <summary>
         /// Opprett et nytt gjøremål asynkront.
         /// </summary>
-        Task<TodoItem> CreateAsync(string title);
+        Task<TodoItem> CreateAsync(string title, int userId);
 
         /// <summary>
         /// Oppdater et eksisterende gjøremål asynkront.
         /// </summary>
-        Task<TodoItem?> UpdateAsync(int id, string title, bool isCompleted);
+        Task<TodoItem?> UpdateAsync(int id, string title, bool isCompleted, int userId);
 
         /// <summary>
         /// Slett et gjøremål asynkront.
         /// </summary>
-        Task<bool> DeleteAsync(int id);
+        Task<bool> DeleteAsync(int id, int userId);
     }
 }

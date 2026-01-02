@@ -1,80 +1,386 @@
+/* ============================================================
+   GLOBAL STIL
+   ------------------------------------------------------------
+   - Setter font, bakgrunn og grunnleggende typografi
+   ============================================================ */
+:root {
+    /* Fargepalett – lett å endre senere hvis du vil ha nytt tema */
+    --bg-page: #F4F1ED;
+    --bg-card: #FFFFFF;
+    --text-main: #2C2C2C;
+    --text-muted: #767676;
+
+    --accent: #2D8C6F;           /* primær grønn/teal */
+    --accent-dark: #236b54;
+    --accent-soft: #E8EEE9;
+
+    --danger: #E74C3C;           /* rød til slett */
+    --danger-dark: #c0392b;
+
+    --border-subtle: #E4E4E4;
+    --border-input: #CFCFCF;
+
+    --shadow-soft: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box; /* gjør padding/bredde beregning mer forutsigbar */
+}
+
 body {
-    font-family: system-ui, -apple-system, 'BlinkMacSystemFont', 'Segoe UI', sans-serif; 
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #c17171; /* solid background color */
+    background-color: var(--bg-page);
+    color: var(--text-main);
 }
 
-.app{
-    max-width: 600px;
-    margin: 2rem auto;
-    padding: 1.5rem;
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+/* ============================================================
+   APP-KONTAINER
+   ============================================================ */
+.app {
+    max-width: 720px;
+    margin: 3rem auto;
+    padding: 2.25rem 2.5rem;
+    background-color: var(--bg-card);
+    border-radius: 16px;
+    box-shadow: var(--shadow-soft);
 }
 
-h1{
-    margin-top: 0;
+/* Responsiv til mobil: litt mindre padding på små skjermer */
+@media (max-width: 600px) {
+    .app {
+        margin: 1.5rem;
+        padding: 1.5rem 1.25rem;
+    }
+}
+
+/* ============================================================
+   HEADER OG OVERSKRIFTER
+   ============================================================ */
+.app-header {
     text-align: center;
+    margin-bottom: 2rem;
 }
 
-.todo-form{
+.app-header h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.app-subtitle {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+h2 {
+    font-size: 1.25rem;
+    margin: 0 0 0.75rem;
+}
+
+/* ============================================================
+   FORM – NYTT GJØREMÅL
+   ============================================================ */
+.todo-form {
     margin-bottom: 2rem;
 }
 
 .todo-form form {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.75rem;
     align-items: center;
 }
 
-#todo-title{
+#todo-title {
     flex: 1;
-    padding: 0.5rem 0.75rem;
-    border-radius: 4px;
-    border: 1px solid #ccc;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-input);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-button{
-    padding: 0.5rem 1rem;
+/* Fokus-stil på input – gir “premium”-følelse */
+#todo-title:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45, 140, 111, 0.15);
+}
+
+/* ============================================================
+   KNAPPER – GENERELT
+   ============================================================ */
+button {
+    padding: 0.6rem 1.1rem;
     border: none;
-    border-radius: 4px;
-    background-color: #28a745;
-    color: white;
+    border-radius: 999px; /* pill-form */
+    background-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9rem;
     cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.08s ease, box-shadow 0.18s ease;
+    box-shadow: 0 2px 6px rgba(45, 140, 111, 0.25);
 }
 
-button:hover{
-    background-color: #b31e16;
+button:hover {
+    background-color: var(--accent-dark);
 }
 
+button:active {
+    transform: scale(0.97);
+    box-shadow: 0 1px 3px rgba(45, 140, 111, 0.25);
+}
+
+/* ============================================================
+   TODO-LISTE OG HEADER (TELLER + FILTER)
+   ============================================================ */
+.todo-list {
+    /* litt luft over lista */
+}
+
+.todo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+#todo-count {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* Filterknapper (Alle / Aktive / Fullførte) */
+.todo-filters {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.filter-btn {
+    border: 1px solid var(--border-input);
+    background-color: var(--accent-soft);
+    color: var(--text-main);
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.filter-btn:hover {
+    background-color: #dde6df;
+}
+
+.filter-btn.active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+/* ============================================================
+   LISTESTRUKTUR
+   ============================================================ */
 .todo-list ul {
     list-style: none;
     padding: 0;
     margin: 0;
-} 
+}
 
+/* En enkelt todo-rad */
 .todo-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid #eee;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+
+    /* liten animasjon når du hover – føles mer “levende” */
+    transition: background-color 0.15s ease;
 }
 
+.todo-item:hover {
+    background-color: #fafafa;
+}
+
+/* Venstre side: selve teksten */
+.todo-title {
+    font-size: 1rem;
+}
+
+/* Fullførte todos – stryk over og gjør litt mer dempet */
 .todo-title.completed {
     text-decoration: line-through;
-    color: #888;
+    color: var(--text-muted);
 }
 
+/* Høyre side: knapper (fullfør/slett) */
 .todo-actions {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.4rem;
 }
+
 .todo-actions button {
-    padding: 0.25rem 0.5rem;
+    padding: 0.35rem 0.7rem;
     font-size: 0.8rem;
+    box-shadow: none; /* mindre skygge inne i lista */
+}
+
+/* ============================================================
+   DELETE-KNAPP (danger-stil)
+   ============================================================ */
+.delete-btn {
+    background-color: var(--danger);
+    box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+}
+
+.delete-btn:hover {
+    background-color: var(--danger-dark);
+}
+
+/* ============================================================
+   SMÅ DETALJER / RESPONSIV
+   ============================================================ */
+/* På mobil: form og knapper i kolonne for bedre plass */
+@media (max-width: 480px) {
+    .todo-form form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .todo-form button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .todo-actions {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .todo-actions button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* ============================================================
+   AUTH-UI (login / register)
+   ============================================================ */
+
+.app-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.auth-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.auth-user-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.auth-hidden {
+    display: none !important;
+}
+
+/* Sekundær knapp (f.eks. Logg ut) */
+.secondary-btn {
+    background-color: #e5e5e5;
+    color: #333;
+    box-shadow: none;
+}
+
+.secondary-btn:hover {
+    background-color: #d4d4d4;
+}
+
+/* Auth-panel-boks */
+.auth-panel {
+    margin-bottom: 2rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    background-color: #f7f5f2;
+    border: 1px solid #e3ded5;
+}
+
+/* Tabs: Logg inn / Registrer */
+.auth-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.auth-tab {
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    background-color: #e3ded5;
+    color: #555;
+    box-shadow: none;
+}
+
+.auth-tab.active {
+    background-color: var(--accent);
+    color: #fff;
+}
+
+/* Felter i auth-formen */
+#auth-form {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.85rem;
+}
+
+.form-row label {
+    font-weight: 500;
+}
+
+.form-row input {
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-input);
+    font-size: 0.9rem;
+}
+
+/* Ekstra felter i registrering vises bare i register-modus (styres via JS) */
+.auth-register-extra {
+    display: none; /* default: skjult i login-modus */
+    gap: 0.6rem;
+}
+
+/* Wrapper rundt submit-knappen i auth-formen */
+.auth-actions {
+    margin-top: 0.3rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Skjuler hele seksjoner (brukes for å bytte mellom forside og innlogget view) */
+.hidden {
+    display: none;
 }
 
 
+/* Slutt på styles.css */ 
